@@ -1,0 +1,65 @@
+CREATE DATABASE store;
+USE store;
+
+CREATE TABLE countries (
+    code INT PRIMARY KEY,
+    name VARCHAR(20) UNIQUE,
+    continent_name VARCHAR(20) NOT NULL
+);
+CREATE TABLE users (
+    id INT PRIMARY KEY,
+    full_name VARCHAR(20),
+    email VARCHAR(20) UNIQUE,
+    gender CHAR(1) CHECK (gender IN ('m', 'f')),
+    date_of_birth VARCHAR(15),
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    country_code INT,
+    FOREIGN KEY (country_code) REFERENCES countries(code)
+);
+
+CREATE TABLE orders (
+    id INT PRIMARY KEY,
+    user_id INT,
+    status VARCHAR(6) CHECK (status IN ('start', 'finish')),
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id)
+);
+
+CREATE TABLE products (
+    id INT PRIMARY KEY,
+    name VARCHAR(10) NOT NULL,
+    price INT DEFAULT 0,
+    status VARCHAR(10) CHECK (status IN ('valid', 'expired')),
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE order_products (
+    order_id INT,
+    product_id INT,
+    quantity INT DEFAULT 0,
+    FOREIGN KEY (order_id) REFERENCES orders(id),
+    FOREIGN KEY (product_id) REFERENCES products(id)
+);
+
+INSERT INTO countries (code, name, continent_name)
+VALUES (966, 'Saudi Arabia', 'Asia');
+
+INSERT INTO users (id, full_name, email, gender, date_of_birth, country_code)
+VALUES (1, 'Meshal', 'meshal@gmail.com', 'm', '1987-01-01', 966);
+
+INSERT INTO orders (id, user_id, status)
+VALUES (101, 1, 'start');
+
+INSERT INTO products (id, name, price, status)
+VALUES (201, 'Laptop', 2500, 'valid'),
+       (202, 'Mouse', 100, 'valid');
+
+INSERT INTO order_products (order_id, product_id, quantity)
+VALUES (101, 201, 2);
+
+UPDATE countries
+SET name = 'KSA'
+WHERE code = 966;
+
+DELETE FROM products
+WHERE id = 202;
